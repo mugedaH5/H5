@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>长安密信追凶记 - 文化侦探挑战</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: linear-gradient(135deg, #f5e8c8 0%, #e6d0a9 100%);
+            color: #5c3317;
+            font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+        }
+        
+        .chapter {
+            min-height: 100vh;
+            padding: 20px 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .chapter.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .content-box {
+            background: linear-gradient(135deg, #FDF5E6 0%, #F5E8C8 100%);
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin: 0 auto;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(139, 69, 19, 0.15);
+            border: 2px solid rgba(218, 165, 32, 0.3);
+        }
+        
+        .chapter-title {
+            text-align: center;
+            color: #8B0000;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+        
+        .btn {
+            display: block;
+            width: 85%;
+            max-width: 280px;
+            margin: 20px auto;
+            padding: 15px 25px;
+            background: linear-gradient(135deg, #8B4513 0%, #5D2906 100%);
+            color: #F5DEB3;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(139, 69, 19, 0.4);
+        }
+        
+        .btn-small {
+            display: inline-block;
+            width: auto;
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            margin: 5px;
+            border-radius: 8px;
+        }
+        
+        .map-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            background: linear-gradient(135deg, #d2b48c 0%, #b89a73 100%);
+            border-radius: 15px;
+            margin: 25px 0;
+            border: 3px solid #8B4513;
+        }
+        
+        .map-point {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+        }
+        
+        .map-point-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .map-point.active {
+            animation: pulse 2s infinite;
+            cursor: pointer;
+        }
+        
+        .map-point.locked {
+            filter: grayscale(1);
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 城墙游戏样式 */
+        .wall-game-container {
+            padding: 20px;
+            background: rgba(210, 180, 140, 0.2);
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .wall-game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin: 25px 0;
+        }
+        
+        .wall-pieces-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .wall-piece {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #F5DEB3 0%, #E6D0A9 100%);
+            border: 3px solid #8B4513;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .wall-piece:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(139, 69, 19, 0.3);
+        }
+        
+        .wall-piece.selected {
+            background: linear-gradient(135deg, #8B4513 0%, #5D2906 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .piece-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .piece-name {
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .wall-targets {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        
+        .wall-target {
+            width: 120px;
+            height: 120px;
+            background: rgba(253, 245, 230, 0.9);
+            border: 3px dashed #8B4513;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .wall-target:hover {
+            border-color: #A0522D;
+        }
+        
+        .wall-target.filled {
+            background: rgba(144, 238, 144, 0.2);
+            border: 3px solid #32CD32;
+        }
+        
+        .target-name {
+            position: absolute;
+            top: -25px;
+            background: #8B4513;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        /* 美食游戏样式 */
+        .food-game-container {
+            padding: 20px;
+            background: rgba(255, 182, 193, 0.1);
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid rgba(220, 20, 60, 0.3);
+        }
+        
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .food-card {
+            background: linear-gradient(135deg, #FFE4E1 0%, #FFDAB9 100%);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #DC143C;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .food-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .food-card.selected {
+            background: linear-gradient(135deg, #FFB6C1 0%, #FF69B4 100%);
+            border-color: #B22222;
+            animation: pulse 1s infinite;
+        }
+        
+        /* 碑林游戏样式 */
+        .forest-game-container {
+            padding: 20px;
+            background: rgba(144, 238, 144, 0.1);
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid rgba(34, 139, 34, 0.3);
+        }
+        
+        .poem-puzzle {
+            background: linear-gradient(135deg, #F5F5DC 0%, #DEB887 100%);
+            border-radius: 12px;
+            padding: 25px;
+            margin: 20px 0;
+            border: 3px solid #228B22;
+        }
+        
+        .poem-line {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .poem-piece {
+            background: white;
+            border: 2px solid #228B22;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .poem-piece:hover {
+            transform: translateY(-3px);
+        }
+        
+        .poem-piece.selected {
+            background: #228B22;
+            color: white;
+        }
+        
+        .poem-blanks {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        .poem-slot {
+            min-width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 3px dashed #228B22;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+        }
+        
+        .poem-slot.filled {
+            background: #90EE90;
+            border: 3px solid #228B22;
+            color: #006400;
+        }
+        
+        /* 结果区域 */
+        .result-box {
+            background: linear-gradient(135deg, rgba(144, 238, 144, 0.2), rgba(50, 205, 50, 0.1));
+            border: 2px solid #32CD32;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+        }
+        
+        /* 反馈弹窗 */
+        .feedback {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            z-index: 1000;
+            transition: transform 0.5s ease;
+            text-align: center;
+            max-width: 90%;
+        }
+        
+        .feedback.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .feedback.success {
+            background: rgba(50, 205, 50, 0.9);
+        }
+        
+        .feedback.error {
+            background: rgba(220, 20, 60, 0.9);
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 768px) {
+            .chapter-title {
+                font-size: 1.7rem;
+            }
+            
+            .map-container {
+                height: 300px;
+            }
+            
+            .map-point {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .wall-piece, .food-card {
+                width: 120px;
+            }
+            
+            .food-grid {
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .chapter-title {
+                font-size: 1.5rem;
+            }
+            
+            .map-container {
+                height: 250px;
+            }
+            
+            .map-point {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .wall-piece, .food-card {
+                width: 100px;
+                padding: 15px;
+            }
+            
+            .food-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="long-scroll-container">
+        <!-- 章节1：故事开场 -->
+        <section id="chapter1" class="chapter active">
+            <div class="content-box">
+                <h1 class="chapter-title">长安密信追凶记</h1>
+                
+                <div style="text-align: center; margin: 20px 0;">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #DC143C, #B22222); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">
+                        大唐探案局
+                    </div>
+                </div>
+                
+                <div style="background: rgba(139, 69, 19, 0.1); border-radius: 12px; padding: 20px; margin: 25px 0;">
+                    <h3 style="color: #8B0000; margin-bottom: 15px; text-align: center;">📜 紧急密令</h3>
+                    <p>奉天承运，皇帝诏曰：</p>
+                    <p>今有神秘大盗"影无踪"盗取传世密信，将其拆分为三，藏匿于长安城内。</p>
+                    <p>特命汝为<span style="color:#8B0000;font-weight:bold;">钦点文化神探</span>，速往长安三处要地，寻回密信碎片！</p>
+                </div>
+                
+                <div style="text-align: center; margin: 30px 0;">
+                    <label for="detectiveName" style="display: block; margin-bottom: 10px; font-size: 1.1rem; color: #8B4513; font-weight: bold;">🗡️ 请输入你的神探名号：</label>
+                    <input type="text" id="detectiveName" placeholder="如：狄小仁、李慕白..." style="background: white; border: 2px solid #8B4513; border-radius: 10px; padding: 12px; font-size: 1.1rem; text-align: center; width: 80%; max-width: 280px; margin: 0 auto;">
+                </div>
+                
+                <button id="startBtn" class="btn">⚔️ 接受使命</button>
+            </div>
+        </section>
+        
+        <!-- 章节2：长安地图 -->
+        <section id="chapter2" class="chapter">
+            <div class="content-box">
+                <h1 class="chapter-title">长安城侦查地图</h1>
+                <p style="text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
+                    神探<span id="detectiveNameDisplay" style="color:#8B0000;font-weight:bold;"></span>，点击地图标记前往侦查地点！
+                </p>
+                
+                <div class="map-container">
+                    <!-- 城墙侦查点 -->
+                    <div class="map-point wall active" data-location="wall" onclick="goToLocation('wall')" style="top: 25%; left: 20%;">
+                        <div class="map-point-icon" style="background: linear-gradient(135deg, #8B4513 0%, #5D2906 100%);">🏯</div>
+                    </div>
+                    
+                    <!-- 回民街侦查点 -->
+                    <div class="map-point street locked" data-location="street" onclick="goToLocation('street')" style="top: 60%; left: 50%; transform: translateX(-50%);">
+                        <div class="map-point-icon" style="background: linear-gradient(135deg, #DC143C 0%, #B22222 100%);">🍜</div>
+                    </div>
+                    
+                    <!-- 碑林侦查点 -->
+                    <div class="map-point forest locked" data-location="forest" onclick="goToLocation('forest')" style="top: 35%; left: 75%;">
+                        <div class="map-point-icon" style="background: linear-gradient(135deg, #228B22 0%, #006400 100%);">📜</div>
+                    </div>
+                </div>
+                
+                <button id="reconstructBtn" class="btn" onclick="goToReconstruction()" style="display: none;">🕵️ 重组密信</button>
+            </div>
+        </section>
+        
+        <!-- 章节3：城墙防御任务 -->
+        <section id="chapter3" class="chapter">
+            <div class="content-box">
+                <h1 class="chapter-title">城墙防御工事侦查</h1>
+                <p style="text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
+                    神探<span id="detectiveNameDisplay2" style="color:#8B0000;font-weight:bold;"></span>，请将城墙部件拖放到正确位置！
+                </p>
+                
+                <div class="wall-game-container">
+                    <div style="text-align: center; padding: 15px; margin: 15px 0;">
+                        <p style="font-weight: bold; color: #8B0000; margin-bottom: 5px;">🎮 游戏说明：</p>
+                        <p>点击选择部件，然后点击目标位置放置</p>
+                        <p style="font-size: 0.9rem; color: #8B4513; margin-top: 5px;">💡 提示：城墙主体是主要防御工事，垛口用于观察射击，马面消除防御死角</p>
+                    </div>
+                    
+                    <div class="wall-game-area">
+                        <div style="text-align: center;">
+                            <h4 style="color: #8B4513; margin-bottom: 15px;">🛠️ 城墙部件</h4>
+                            <div class="wall-pieces-container" id="wallPieces">
+                                <!-- 部件会通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center;">
+                            <h4 style="color: #8B4513; margin-bottom: 15px;">🎯 目标位置</h4>
+                            <div class="wall-targets" id="wallTargets">
+                                <div class="wall-target" data-target="chengqiang" style="position: relative;">
+                                    <div class="target-name">城墙主体</div>
+                                    <div style="font-size: 2rem; color: rgba(139, 69, 19, 0.3); margin-bottom: 5px;">▢</div>
+                                    <div style="font-size: 0.8rem; color: #8B4513; opacity: 0.7;">主要防御工事</div>
+                                </div>
+                                <div class="wall-target" data-target="diekou" style="position: relative;">
+                                    <div class="target-name">垛口</div>
+                                    <div style="font-size: 2rem; color: rgba(139, 69, 19, 0.3); margin-bottom: 5px;">▢</div>
+                                    <div style="font-size: 0.8rem; color: #8B4513; opacity: 0.7;">观察射击位置</div>
+                                </div>
+                                <div class="wall-target" data-target="mamian" style="position: relative;">
+                                    <div class="target-name">马面</div>
+                                    <div style="font-size: 2rem; color: rgba(139, 69, 19, 0.3); margin-bottom: 5px;">▢</div>
+                                    <div style="font-size: 0.8rem; color: #8B4513; opacity: 0.7;">消除防御死角</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button id="checkWall" class="btn">✅ 验证答案</button>
+                    </div>
+                </div>
+                
+                <div id="wallResult" class="result-box">
+                    <h4 style="color: #228B22; margin-bottom: 15px;">🎉 侦查成功！</h4>
+                    <p>你成功识别了城墙的所有关键防御结构！</p>
+                    <p>在城墙的垛口夹层中，你找到了第一片密信碎片：<strong>"长安"</strong></p>
+                    <div style="margin-top: 20px;">
+                        <button id="continueWall" class="btn btn-small">➡️ 返回地图继续侦查</button>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="goBackToMap()" class="btn btn-small">🗺️ 返回地图</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 章节4：回民街美食任务 -->
+        <section id="chapter4" class="chapter">
+            <div class="content-box">
+                <h1 class="chapter-title">回民街美食追踪</h1>
+                <p style="text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
+                    神探<span id="detectiveNameDisplay3" style="color:#8B0000;font-weight:bold;"></span>，请选择长安特色美食！
+                </p>
+                
+                <div class="food-game-container">
+                    <div style="text-align: center; padding: 15px; margin: 15px 0;">
+                        <p style="font-weight: bold; color: #8B0000; margin-bottom: 5px;">🍜 游戏说明：</p>
+                        <p>选择三种长安特色美食（点击选择/取消）</p>
+                        <p style="font-size: 0.9rem; color: #8B4513; margin-top: 5px;">💡 提示：选择长安本地特色美食</p>
+                    </div>
+                    
+                    <div class="food-grid" id="foodGrid">
+                        <!-- 美食卡片会通过JavaScript动态生成 -->
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button id="checkFood" class="btn">✅ 提交答案</button>
+                    </div>
+                </div>
+                
+                <div id="foodResult" class="result-box">
+                    <h4 style="color: #228B22; margin-bottom: 15px;">🎉 追踪成功！</h4>
+                    <p>你成功识别了嫌疑人的美食偏好！</p>
+                    <p>在羊肉泡馍的碗底，你找到了第二片密信碎片：<strong>"月夜"</strong></p>
+                    <div style="margin-top: 20px;">
+                        <button id="continueFood" class="btn btn-small">➡️ 返回地图继续侦查</button>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="goBackToMap()" class="btn btn-small">🗺️ 返回地图</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 章节5：碑林文化任务 -->
+        <section id="chapter5" class="chapter">
+            <div class="content-box">
+                <h1 class="chapter-title">碑林文化解密</h1>
+                <p style="text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
+                    神探<span id="detectiveNameDisplay4" style="color:#8B0000;font-weight:bold;"></span>，请还原唐诗！
+                </p>
+                
+                <div class="forest-game-container">
+                    <div style="text-align: center; padding: 15px; margin: 15px 0;">
+                        <p style="font-weight: bold; color: #8B0000; margin-bottom: 5px;">📜 游戏说明：</p>
+                        <p>点击汉字选择，然后点击空格放置</p>
+                        <p style="font-size: 0.9rem; color: #8B4513; margin-top: 5px;">💡 提示：原诗是"长安一片月，万户捣衣声"</p>
+                    </div>
+                    
+                    <div class="poem-puzzle">
+                        <div class="poem-line" id="poemPiecesContainer">
+                            <!-- 诗句碎片会通过JavaScript动态生成 -->
+                        </div>
+                        
+                        <div class="poem-blanks" id="poemSlotsContainer">
+                            <!-- 诗句槽位会通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button id="checkPuzzle" class="btn">✅ 验证诗句</button>
+                    </div>
+                </div>
+                
+                <div id="puzzleResult" class="result-box">
+                    <h4 style="color: #228B22; margin-bottom: 15px;">🎉 解密成功！</h4>
+                    <p>你成功还原了李白的名句！</p>
+                    <p>在石碑背面，你找到了最后一片密信碎片：<strong>"影无踪"</strong></p>
+                    <div style="margin-top: 20px;">
+                        <button id="continuePuzzle" class="btn btn-small">➡️ 重组密信</button>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="goBackToMap()" class="btn btn-small">🗺️ 返回地图</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 章节6：密信重组 -->
+        <section id="chapter6" class="chapter">
+            <div class="content-box">
+                <h1 class="chapter-title">重组密信</h1>
+                <p style="text-align: center; font-size: 1.1rem; margin-bottom: 20px;">
+                    神探<span id="detectiveNameDisplay5" style="color:#8B0000;font-weight:bold;"></span>，请重组密信！
+                </p>
+                
+                <div style="padding: 20px; background: rgba(218, 165, 32, 0.1); border-radius: 15px; margin: 20px 0;">
+                    <div style="text-align: center; margin: 20px 0;">
+                        <h3 style="color: #8B4513; margin-bottom: 15px;">📝 密信碎片</h3>
+                        <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                            <div class="letter-piece" id="letterPiece1" onclick="selectLetterPiece(1)" style="width: 100px; height: 100px; background: linear-gradient(135deg, #F5DEB3 0%, #E6D0A9 100%); border: 3px solid #8B0000; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: #8B0000; cursor: pointer;">长安</div>
+                            <div class="letter-piece" id="letterPiece2" onclick="selectLetterPiece(2)" style="width: 100px; height: 100px; background: linear-gradient(135deg, #F5DEB3 0%, #E6D0A9 100%); border: 3px solid #8B0000; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: #8B0000; cursor: pointer;">月夜</div>
+                            <div class="letter-piece" id="letterPiece3" onclick="selectLetterPiece(3)" style="width: 100px; height: 100px; background: linear-gradient(135deg, #F5DEB3 0%, #E6D0A9 100%); border: 3px solid #8B0000; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold; color: #8B0000; cursor: pointer;">影无踪</div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <h3 style="color: #8B4513; margin-bottom: 15px;">📜 密信组合区</h3>
+                        <div style="display: flex; justify-content: center; gap: 15px; margin: 30px 0; flex-wrap: wrap;">
+                            <div class="letter-slot" id="slot1" onclick="placeInSlot(1)" style="width: 120px; height: 120px; background: rgba(255, 255, 255, 0.9); border: 3px dashed #8B0000; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;">
+                                <div style="font-size: 0.9rem; color: #8B4513; margin-bottom: 5px;">位置一</div>
+                                <div class="slot-content">点击放置</div>
+                            </div>
+                            <div class="letter-slot" id="slot2" onclick="placeInSlot(2)" style="width: 120px; height: 120px; background: rgba(255, 255, 255, 0.9); border: 3px dashed #8B0000; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;">
+                                <div style="font-size: 0.9rem; color: #8B4513; margin-bottom: 5px;">位置二</div>
+                                <div class="slot-content">点击放置</div>
+                            </div>
+                            <div class="letter-slot" id="slot3" onclick="placeInSlot(3)" style="width: 120px; height: 120px; background: rgba(255, 255, 255, 0.9); border: 3px dashed #8B0000; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;">
+                                <div style="font-size: 0.9rem; color: #8B4513; margin-bottom: 5px;">位置三</div>
+                                <div class="slot-content">点击放置</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <button id="checkLetter" class="btn">✅ 验证密信</button>
+                    </div>
+                </div>
+                
+                <div id="letterResult" class="result-box">
+                    <h4 style="color: #228B22; margin-bottom: 15px;">🎉 密信重组成功！</h4>
+                    <p>你成功重组了完整的密信！</p>
+                    <div style="margin-top: 20px;">
+                        <button id="continueLetter" class="btn btn-small">➡️ 查看完整密信</button>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button onclick="goBackToMap()" class="btn btn-small">🗺️ 返回地图</button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 章节7：最终结局 -->
+        <section id="chapter7" class="chapter">
+            <div class="content-box">
+                <div style="text-align: center; padding: 30px 20px;">
+                    <h1 class="victory-title" style="color: #8B0000; font-size: 2.5rem; margin-bottom: 20px;">🎖️ 任务完成！</h1>
+                    <p style="font-size: 1.3rem; margin-bottom: 20px; color: #8B0000;">
+                        恭喜你，<span id="detectiveNameDisplay6" style="color:#8B0000;font-weight:bold;"></span>神探！
+                    </p>
+                    
+                    <div style="background: linear-gradient(135deg, #FFF8DC 0%, #F5E8C8 100%); border: 3px solid #8B0000; border-radius: 15px; padding: 30px; margin: 30px auto; max-width: 600px;">
+                        <h3 style="color: #8B0000; text-align: center; margin-bottom: 20px;">📜 完整密信</h3>
+                        <div>
+                            <p style="text-align: center; font-weight: bold; margin-bottom: 20px; font-size: 1.3rem;">
+                                "长安月夜影无踪"
+                            </p>
+                            <p>此七字密信实为藏头谜语，每字首笔相连，指向"影无踪"的真实身份——<strong>长安城守夜人陈无影</strong>。</p>
+                            <p>陈无影利用职务之便，熟悉长安城各处要害，故能神出鬼没。其常在月夜行动，借城墙之便隐匿行踪，以美食摊贩为联络点，借碑林诗文传递消息。</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 40px;">
+                        <button onclick="restartGame()" class="btn" style="background: linear-gradient(135deg, #8B0000, #DC143C);">
+                            🔄 重新开始
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 反馈弹窗 -->
+        <div id="feedback" class="feedback"></div>
+    </div>
+
+    <script>
+        // 游戏状态
+        const gameState = {
+            detectiveName: '',
+            cluesFound: 0,
+            wallCompleted: false,
+            streetCompleted: false,
+            forestCompleted: false,
+            selectedFoods: [],
+            selectedPoemPiece: null,
+            selectedLetterPiece: null,
+            selectedWallPiece: null,
+            wallAssignments: {
+                chengqiang: '',
+                diekou: '',
+                mamian: ''
+            },
+            letterSlots: ['', '', ''],
+            poemSlots: ['', '', '', '', '', '', '', '', '', '']
+        };
+        
+        // 城墙部件数据
+        const wallPiecesData = [
+            { id: 'chengqiang', name: '城墙主体', icon: '🏯', description: '主要防御工事' },
+            { id: 'diekou', name: '垛口', icon: '🛡️', description: '观察射击位置' },
+            { id: 'mamian', name: '马面', icon: '🐎', description: '消除防御死角' }
+        ];
+        
+        // 美食数据
+        const foodItems = [
+            { id: 'yangroupaomo', name: '羊肉泡馍', icon: '🥘', description: '西安特色，汤浓肉烂', isCorrect: true },
+            { id: 'roujiamo', name: '肉夹馍', icon: '🥙', description: '中国汉堡，肉香馍酥', isCorrect: true },
+            { id: 'saozimian', name: '臊子面', icon: '🍜', description: '面条细长，酸辣可口', isCorrect: true },
+            { id: 'guoqiaomixian', name: '过桥米线', icon: '🍲', description: '云南特色美食', isCorrect: false },
+            { id: 'reganmian', name: '热干面', icon: '🍝', description: '武汉特色小吃', isCorrect: false },
+            { id: 'goubulibaozi', name: '狗不理包子', icon: '🥟', description: '天津特色美食', isCorrect: false }
+        ];
+        
+        // 唐诗拼图数据
+        const poemPieces = ['长', '安', '一', '片', '月', '万', '户', '捣', '衣', '声'];
+        
+        // 初始化游戏
+        document.addEventListener('DOMContentLoaded', function() {
+            initWallGame();
+            initFoodGame();
+            initPuzzleGame();
+            bindEventListeners();
+            
+            setTimeout(() => {
+                document.querySelectorAll('.chapter').forEach(chapter => {
+                    chapter.classList.add('active');
+                });
+            }, 100);
+        });
+        
+        function bindEventListeners() {
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('checkWall').addEventListener('click', checkWallAnswers);
+            document.getElementById('checkFood').addEventListener('click', checkFoodAnswers);
+            document.getElementById('checkPuzzle').addEventListener('click', checkPuzzleAnswer);
+            document.getElementById('checkLetter').addEventListener('click', checkLetterAnswer);
+            
+            document.getElementById('continueWall').addEventListener('click', continueFromWall);
+            document.getElementById('continueFood').addEventListener('click', continueFromFood);
+            document.getElementById('continuePuzzle').addEventListener('click', continueFromPuzzle);
+            document.getElementById('continueLetter').addEventListener('click', continueFromLetter);
+        }
+        
+        function startGame() {
+            const nameInput = document.getElementById('detectiveName');
+            if (!nameInput.value.trim()) {
+                showFeedback('请先输入你的神探名号！', 'error');
+                nameInput.focus();
+                return;
+            }
+            
+            const detectiveName = nameInput.value.trim();
+            gameState.detectiveName = detectiveName;
+            
+            document.querySelectorAll('[id*="detectiveNameDisplay"]').forEach(el => {
+                el.textContent = detectiveName;
+            });
+            
+            showFeedback(`欢迎，${detectiveName}神探！`, 'success');
+            
+            setTimeout(() => {
+                document.getElementById('chapter2').scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        }
+        
+        // 城墙游戏初始化
+        function initWallGame() {
+            const wallPiecesContainer = document.getElementById('wallPieces');
+            wallPiecesContainer.innerHTML = '';
+            
+            gameState.selectedWallPiece = null;
+            gameState.wallAssignments = { chengqiang: '', diekou: '', mamian: '' };
+            
+            // 重置目标位置
+            document.querySelectorAll('.wall-target').forEach(target => {
+                target.classList.remove('filled');
+                target.innerHTML = `
+                    <div class="target-name">${target.getAttribute('data-target') === 'chengqiang' ? '城墙主体' : target.getAttribute('data-target') === 'diekou' ? '垛口' : '马面'}</div>
+                    <div style="font-size: 2rem; color: rgba(139, 69, 19, 0.3); margin-bottom: 5px;">▢</div>
+                    <div style="font-size: 0.8rem; color: #8B4513; opacity: 0.7;">
+                        ${target.getAttribute('data-target') === 'chengqiang' ? '主要防御工事' : target.getAttribute('data-target') === 'diekou' ? '观察射击位置' : '消除防御死角'}
+                    </div>
+                `;
+            });
+            
+            // 打乱顺序
+            const shuffledPieces = [...wallPiecesData].sort(() => Math.random() - 0.5);
+            
+            shuffledPieces.forEach(piece => {
+                const wallPiece = document.createElement('div');
+                wallPiece.className = 'wall-piece';
+                wallPiece.setAttribute('data-piece', piece.id);
+                
+                wallPiece.innerHTML = `
+                    <div class="piece-icon">${piece.icon}</div>
+                    <div class="piece-name">${piece.name}</div>
+                `;
+                
+                wallPiece.addEventListener('click', function() {
+                    if (this.classList.contains('selected')) {
+                        this.classList.remove('selected');
+                        gameState.selectedWallPiece = null;
+                    } else {
+                        document.querySelectorAll('.wall-piece.selected').forEach(p => {
+                            p.classList.remove('selected');
+                        });
+                        this.classList.add('selected');
+                        gameState.selectedWallPiece = piece.id;
+                    }
+                });
+                
+                wallPiecesContainer.appendChild(wallPiece);
+            });
+            
+            // 为目标区域添加点击事件
+            document.querySelectorAll('.wall-target').forEach(target => {
+                target.addEventListener('click', function() {
+                    if (gameState.selectedWallPiece) {
+                        const targetType = this.getAttribute('data-target');
+                        const pieceId = gameState.selectedWallPiece;
+                        
+                        // 如果这个目标已经有部件，先移除
+                        if (gameState.wallAssignments[targetType]) {
+                            const oldPiece = document.querySelector(`.wall-piece[data-piece="${gameState.wallAssignments[targetType]}"]`);
+                            if (oldPiece) {
+                                oldPiece.style.display = 'block';
+                            }
+                        }
+                        
+                        // 放置新部件
+                        gameState.wallAssignments[targetType] = pieceId;
+                        const pieceData = wallPiecesData.find(p => p.id === pieceId);
+                        
+                        this.innerHTML = `
+                            <div class="target-name">${targetType === 'chengqiang' ? '城墙主体' : targetType === 'diekou' ? '垛口' : '马面'}</div>
+                            <div class="piece-icon" style="font-size: 2.5rem;">${pieceData.icon}</div>
+                            <div style="font-size: 0.8rem; color: #8B4513; opacity: 0.7;">${pieceData.description}</div>
+                        `;
+                        this.classList.add('filled');
+                        
+                        // 隐藏已放置的部件
+                        const placedPiece = document.querySelector(`.wall-piece[data-piece="${pieceId}"]`);
+                        if (placedPiece) {
+                            placedPiece.style.display = 'none';
+                        }
+                        
+                        // 清除选择
+                        document.querySelectorAll('.wall-piece.selected').forEach(p => {
+                            p.classList.remove('selected');
+                        });
+                        gameState.selectedWallPiece = null;
+                    }
+                });
+            });
+        }
+        
+        function checkWallAnswers() {
+            // 检查是否所有目标都已放置部件
+            const allFilled = Object.values(gameState.wallAssignments).every(assignment => assignment !== '');
+            if (!allFilled) {
+                showFeedback('请先将所有部件放置到目标位置！', 'error');
+                return;
+            }
+            
+            // 检查是否正确
+            const isCorrect = 
+                gameState.wallAssignments.chengqiang === 'chengqiang' &&
+                gameState.wallAssignments.diekou === 'diekou' &&
+                gameState.wallAssignments.mamian === 'mamian';
+            
+            if (isCorrect) {
+                document.getElementById('wallResult').classList.add('show');
+                showFeedback('🎉 城墙侦查完成！', 'success');
+                
+                if (!gameState.wallCompleted) {
+                    gameState.wallCompleted = true;
+                    gameState.cluesFound++;
+                    
+                    // 解锁回民街点
+                    const streetPoint = document.querySelector('.map-point.street');
+                    streetPoint.classList.remove('locked');
+                    streetPoint.classList.add('active');
+                }
+            } else {
+                showFeedback('部件放置位置不正确！请重新尝试。', 'error');
+                // 重置游戏
+                setTimeout(() => {
+                    initWallGame();
+                }, 2000);
+            }
+        }
+        
+        // 美食游戏初始化
+        function initFoodGame() {
+            const foodGrid = document.getElementById('foodGrid');
+            foodGrid.innerHTML = '';
+            gameState.selectedFoods = [];
+            
+            const shuffledFoods = [...foodItems].sort(() => Math.random() - 0.5);
+            
+            shuffledFoods.forEach(food => {
+                const foodCard = document.createElement('div');
+                foodCard.className = 'food-card';
+                foodCard.setAttribute('data-id', food.id);
+                foodCard.setAttribute('data-correct', food.isCorrect);
+                
+                foodCard.innerHTML = `
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">${food.icon}</div>
+                    <div style="font-weight: bold; color: #8B0000; margin-bottom: 5px;">${food.name}</div>
+                    <div style="font-size: 0.85rem; color: #5c3317; opacity: 0.8;">${food.description}</div>
+                `;
+                
+                foodCard.addEventListener('click', function() {
+                    if (this.classList.contains('selected')) {
+                        this.classList.remove('selected');
+                        const index = gameState.selectedFoods.indexOf(food.id);
+                        if (index > -1) {
+                            gameState.selectedFoods.splice(index, 1);
+                        }
+                    } else {
+                        if (gameState.selectedFoods.length < 3) {
+                            this.classList.add('selected');
+                            gameState.selectedFoods.push(food.id);
+                        } else {
+                            showFeedback('最多只能选择三种美食！', 'error');
+                        }
+                    }
+                });
+                
+                foodGrid.appendChild(foodCard);
+            });
+        }
+        
+        function checkFoodAnswers() {
+            const selectedCards = document.querySelectorAll('.food-card.selected');
+            
+            if (selectedCards.length !== 3) {
+                showFeedback('请选择三种美食！', 'error');
+                return;
+            }
+            
+            let correctCount = 0;
+            selectedCards.forEach(card => {
+                const isCorrect = card.getAttribute('data-correct') === 'true';
+                if (isCorrect) {
+                    card.style.background = 'linear-gradient(135deg, #90EE90 0%, #32CD32 100%)';
+                    card.style.borderColor = '#228B22';
+                    correctCount++;
+                } else {
+                    card.style.background = 'linear-gradient(135deg, #FFA07A 0%, #FF4500 100%)';
+                    card.style.borderColor = '#8B0000';
+                }
+            });
+            
+            if (correctCount === 3) {
+                setTimeout(() => {
+                    document.getElementById('foodResult').classList.add('show');
+                    showFeedback('🎉 美食追踪成功！', 'success');
+                    
+                    if (!gameState.streetCompleted) {
+                        gameState.streetCompleted = true;
+                        gameState.cluesFound++;
+                        
+                        // 解锁碑林点
+                        const forestPoint = document.querySelector('.map-point.forest');
+                        forestPoint.classList.remove('locked');
+                        forestPoint.classList.add('active');
+                    }
+                }, 500);
+            } else {
+                showFeedback(`选择了${correctCount}个正确美食，需要全部正确！`, 'error');
+                setTimeout(() => {
+                    selectedCards.forEach(card => {
+                        card.style.background = '';
+                        card.style.borderColor = '#DC143C';
+                    });
+                    gameState.selectedFoods = [];
+                }, 2000);
+            }
+        }
+        
+        // 拼图游戏初始化
+        function initPuzzleGame() {
+            const poemPiecesContainer = document.getElementById('poemPiecesContainer');
+            const poemSlotsContainer = document.getElementById('poemSlotsContainer');
+            
+            poemPiecesContainer.innerHTML = '';
+            poemSlotsContainer.innerHTML = '';
+            
+            gameState.selectedPoemPiece = null;
+            gameState.poemSlots = ['', '', '', '', '', '', '', '', '', ''];
+            
+            const shuffledPieces = [...poemPieces].sort(() => Math.random() - 0.5);
+            
+            shuffledPieces.forEach((piece, index) => {
+                const poemPiece = document.createElement('div');
+                poemPiece.className = 'poem-piece';
+                poemPiece.textContent = piece;
+                poemPiece.setAttribute('data-piece', piece);
+                
+                poemPiece.addEventListener('click', function() {
+                    if (this.classList.contains('selected')) {
+                        this.classList.remove('selected');
+                        gameState.selectedPoemPiece = null;
+                    } else {
+                        document.querySelectorAll('.poem-piece.selected').forEach(p => {
+                            p.classList.remove('selected');
+                        });
+                        this.classList.add('selected');
+                        gameState.selectedPoemPiece = this;
+                    }
+                });
+                
+                poemPiecesContainer.appendChild(poemPiece);
+            });
+            
+            for (let i = 0; i < poemPieces.length; i++) {
+                const poemSlot = document.createElement('div');
+                poemSlot.className = 'poem-slot';
+                poemSlot.setAttribute('data-slot', i + 1);
+                poemSlot.textContent = i + 1;
+                
+                poemSlot.addEventListener('click', function() {
+                    if (gameState.selectedPoemPiece) {
+                        const pieceText = gameState.selectedPoemPiece.textContent;
+                        this.textContent = pieceText;
+                        this.classList.add('filled');
+                        this.setAttribute('data-piece', pieceText);
+                        
+                        gameState.poemSlots[i] = pieceText;
+                        gameState.selectedPoemPiece.style.display = 'none';
+                        gameState.selectedPoemPiece = null;
+                        
+                        document.querySelectorAll('.poem-piece.selected').forEach(p => {
+                            p.classList.remove('selected');
+                        });
+                    }
+                });
+                
+                poemSlotsContainer.appendChild(poemSlot);
+            }
+        }
+        
+        function checkPuzzleAnswer() {
+            const poemSlots = document.querySelectorAll('.poem-slot');
+            const userAnswer = Array.from(poemSlots).map(slot => slot.getAttribute('data-piece') || '');
+            const correctAnswer = [...poemPieces];
+            
+            let correctCount = 0;
+            let allFilled = true;
+            
+            poemSlots.forEach((slot, index) => {
+                if (!userAnswer[index]) {
+                    allFilled = false;
+                    return;
+                }
+                
+                if (userAnswer[index] === correctAnswer[index]) {
+                    slot.style.background = '#90EE90';
+                    correctCount++;
+                } else {
+                    slot.style.background = '#FFA07A';
+                }
+            });
+            
+            if (!allFilled) {
+                showFeedback('请先填满所有空格！', 'error');
+                return;
+            }
+            
+            if (correctCount === poemPieces.length) {
+                setTimeout(() => {
+                    document.getElementById('puzzleResult').classList.add('show');
+                    showFeedback('🎉 碑林解密成功！', 'success');
+                    
+                    if (!gameState.forestCompleted) {
+                        gameState.forestCompleted = true;
+                        gameState.cluesFound++;
+                        
+                        const reconstructBtn = document.getElementById('reconstructBtn');
+                        reconstructBtn.style.display = 'block';
+                    }
+                }, 500);
+            } else {
+                showFeedback(`正确了${correctCount}个字，继续努力！`, 'error');
+                setTimeout(() => {
+                    poemSlots.forEach(slot => {
+                        slot.style.background = '';
+                        slot.style.border = '3px dashed #228B22';
+                    });
+                }, 2000);
+            }
+        }
+        
+        function selectLetterPiece(pieceIndex) {
+            if (gameState.cluesFound < 3) {
+                showFeedback('请先收集所有线索！', 'error');
+                return;
+            }
+            
+            document.querySelectorAll('.letter-piece').forEach(piece => {
+                piece.classList.remove('selected');
+            });
+            
+            const clueElement = document.getElementById(`letterPiece${pieceIndex}`);
+            clueElement.classList.add('selected');
+            gameState.selectedLetterPiece = pieceIndex - 1;
+        }
+        
+        function placeInSlot(slotIndex) {
+            if (gameState.selectedLetterPiece === null) {
+                showFeedback('请先选择一个密信碎片！', 'error');
+                return;
+            }
+            
+            const pieceIndex = gameState.selectedLetterPiece;
+            const pieceText = ['长安', '月夜', '影无踪'][pieceIndex];
+            
+            const existingSlotIndex = gameState.letterSlots.indexOf(pieceText);
+            if (existingSlotIndex !== -1) {
+                gameState.letterSlots[existingSlotIndex] = '';
+                const existingSlot = document.getElementById(`slot${existingSlotIndex + 1}`);
+                existingSlot.querySelector('.slot-content').textContent = '点击放置';
+                existingSlot.style.background = 'rgba(255, 255, 255, 0.9)';
+                existingSlot.style.border = '3px dashed #8B0000';
+            }
+            
+            gameState.letterSlots[slotIndex - 1] = pieceText;
+            const slot = document.getElementById(`slot${slotIndex}`);
+            slot.querySelector('.slot-content').textContent = pieceText;
+            slot.style.background = 'linear-gradient(135deg, #FFE4E1 0%, #FFDAB9 100%)';
+            slot.style.border = '3px solid #8B0000';
+            
+            document.querySelectorAll('.letter-piece').forEach(piece => {
+                piece.classList.remove('selected');
+            });
+            gameState.selectedLetterPiece = null;
+        }
+        
+        function checkLetterAnswer() {
+            const userAnswer = gameState.letterSlots.join('');
+            const correctAnswer = '长安月夜影无踪';
+            
+            if (gameState.letterSlots.some(slot => slot === '')) {
+                showFeedback('请先填满所有位置！', 'error');
+                return;
+            }
+            
+            if (userAnswer === correctAnswer) {
+                setTimeout(() => {
+                    document.getElementById('letterResult').classList.add('show');
+                    showFeedback('🎉 密信重组成功！', 'success');
+                }, 500);
+            } else {
+                showFeedback('密信顺序不正确！请调整碎片位置。', 'error');
+            }
+        }
+        
+        // 继续函数
+        function continueFromWall() {
+            document.getElementById('wallResult').classList.remove('show');
+            goBackToMap();
+        }
+        
+        function continueFromFood() {
+            document.getElementById('foodResult').classList.remove('show');
+            goBackToMap();
+        }
+        
+        function continueFromPuzzle() {
+            document.getElementById('puzzleResult').classList.remove('show');
+            document.getElementById('chapter6').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function continueFromLetter() {
+            document.getElementById('letterResult').classList.remove('show');
+            document.getElementById('chapter7').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 地图导航
+        window.goToLocation = function(location) {
+            const point = document.querySelector(`.map-point[data-location="${location}"]`);
+            
+            if (point.classList.contains('locked')) {
+                showFeedback('请先完成前置任务！', 'error');
+                return;
+            }
+            
+            let chapterId;
+            switch(location) {
+                case 'wall': chapterId = 'chapter3'; break;
+                case 'street': chapterId = 'chapter4'; break;
+                case 'forest': chapterId = 'chapter5'; break;
+                default: return;
+            }
+            
+            document.getElementById(chapterId).scrollIntoView({ behavior: 'smooth' });
+        };
+        
+        window.goBackToMap = function() {
+            document.getElementById('chapter2').scrollIntoView({ behavior: 'smooth' });
+        };
+        
+        window.goToReconstruction = function() {
+            if (gameState.cluesFound === 3) {
+                document.getElementById('chapter6').scrollIntoView({ behavior: 'smooth' });
+            } else {
+                showFeedback('需要收集所有三个线索才能重组密信！', 'error');
+            }
+        };
+        
+        function restartGame() {
+            if (confirm('确定要重新开始游戏吗？所有进度将丢失！')) {
+                location.reload();
+            }
+        }
+        
+        // 反馈系统
+        function showFeedback(message, type = 'info') {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = 'feedback ' + type;
+            feedback.classList.add('show');
+            
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>2
